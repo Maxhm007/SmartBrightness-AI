@@ -3,7 +3,7 @@ using System.IO;
 
 namespace SmartBrightness.App;
 
-public sealed record UserSettings(double Brightness = 50, double Minimum = 10, double Maximum = 100, double WindowOpacity = 0.92, bool AutomaticEnabled = false, int CameraIndex = 0, bool EyeProtectionEnabled = false);
+public sealed record UserSettings(double Brightness = 50, double Minimum = 10, double Maximum = 100, double WindowOpacity = 0.92, bool AutomaticEnabled = true, int CameraIndex = 0, bool EyeProtectionEnabled = false, bool AutomaticPreferenceConfigured = false);
 public sealed record NumericActivityEntry(DateTimeOffset Timestamp, double Brightness, double? AmbientLight = null, double? ScreenLuminance = null);
 
 public sealed class LocalSettingsStore
@@ -19,11 +19,12 @@ public sealed class LocalSettingsStore
         var brightness = double.IsFinite(settings.Brightness) ? Math.Clamp(settings.Brightness, minimum, maximum) : 50;
         var opacity = double.IsFinite(settings.WindowOpacity) ? Math.Clamp(settings.WindowOpacity, 0.6, 1) : 0.92;
         var cameraIndex = Math.Clamp(settings.CameraIndex, 0, 7);
-        return new UserSettings(brightness, minimum, maximum, opacity, false, cameraIndex, settings.EyeProtectionEnabled);
+        var automaticEnabled = settings.AutomaticPreferenceConfigured ? settings.AutomaticEnabled : true;
+        return new UserSettings(brightness, minimum, maximum, opacity, automaticEnabled, cameraIndex, settings.EyeProtectionEnabled, settings.AutomaticPreferenceConfigured);
     }
 
     public Task SaveSettingsAsync(UserSettings settings, CancellationToken cancellationToken = default) =>
-        SaveAsync("settings.json", settings with { AutomaticEnabled = false }, cancellationToken);
+        SaveAsync("settings.json", settings with { AutomaticPreferenceConfigured = true }, cancellationToken);
 
     public async Task AppendActivityAsync(double brightness, double? ambientLight = null, double? screenLuminance = null, CancellationToken cancellationToken = default)
     {

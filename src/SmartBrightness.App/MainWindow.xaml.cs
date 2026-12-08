@@ -37,6 +37,7 @@ public partial class MainWindow : Window
     private int _supportedDisplayCount;
     private bool _isLoaded;
     private bool _allowClose;
+    private bool _automaticEnabledAtStartup;
 
     public MainWindow(bool startInTray = false)
     {
@@ -53,6 +54,7 @@ public partial class MainWindow : Window
         try
         {
             var settings = await _settingsStore.LoadSettingsAsync();
+            _automaticEnabledAtStartup = settings.AutomaticEnabled;
             BrightnessSlider.Minimum = settings.Minimum;
             BrightnessSlider.Maximum = settings.Maximum;
             BrightnessSlider.Value = settings.Brightness;
@@ -74,6 +76,12 @@ public partial class MainWindow : Window
             StatusText.Text = "Display diagnostics unavailable. Brightness control may not be supported.";
             InitializeTrayIcon();
             _isLoaded = true;
+        }
+
+        if (_automaticEnabledAtStartup)
+        {
+            AutoMode.IsChecked = true;
+            await AutoMode_ClickAsync();
         }
     }
 
@@ -205,7 +213,7 @@ public partial class MainWindow : Window
 
     private async void Apply_Click(object sender, RoutedEventArgs e)
     {
-        await StopAutomaticAsync();
+        await StopAutomaticAsync(persistPreference: true);
         AutoMode.IsChecked = false;
         var decision = new BrightnessEngine().Update(new SensorSnapshot(null, null, null, DateTimeOffset.Now), BrightnessSlider.Value);
         try { await ApplyBrightnessAsync(decision.Target, null, null); }
@@ -223,7 +231,7 @@ public partial class MainWindow : Window
         if (AutoMode.IsChecked == true)
             await StartAutomaticAsync();
         else
-            await StopAutomaticAsync();
+            await StopAutomaticAsync(persistPreference: true);
     }
 
     private async Task StartAutomaticAsync()
@@ -239,7 +247,7 @@ public partial class MainWindow : Window
             _supportedDisplayCount = (await _brightnessController.DetectAsync(cancellationToken)).Count;
             if (_supportedDisplayCount == 0)
             {
-                await StopAutomaticAsync();
+                await StopAutomaticAsync(persistPreference: false);
                 AutoMode.IsChecked = false;
                 StatusText.Text = "Automatic mode needs a supported internal display.";
                 return;
@@ -252,10 +260,10 @@ public partial class MainWindow : Window
 
             CameraStatus.Text = _cameraIndex is null
                 ? "No camera found; using screen and time fallback."
-                : $"Camera {_cameraIndex.Value + 1} · sampled briefly each minute.";
-            ScreenStatus.Text = "Screen luminance sampled across connected displays each minute.";
+                : $"Camera {_cameraIndex.Value + 1} · sampled every five seconds.";
+            ScreenStatus.Text = "Screen luminance sampled across connected displays every five seconds.";
             var settings = await _settingsStore.LoadSettingsAsync();
-            await _settingsStore.SaveSettingsAsync(settings with { CameraIndex = _cameraIndex ?? 0, WindowOpacity = Opacity }, cancellationToken);
+            await _settingsStore.SaveSettingsAsync(settings with { AutomaticEnabled = true, CameraIndex = _cameraIndex ?? 0, WindowOpacity = Opacity }, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (_trayAutoItem is not null)
             {
@@ -268,13 +276,13 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException)
         {
-            await StopAutomaticAsync();
+            await StopAutomaticAsync(persistPreference: false);
             AutoMode.IsChecked = false;
             StatusText.Text = "Automatic mode stopped.";
         }
         catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or IOException)
         {
-            await StopAutomaticAsync();
+            await StopAutomaticAsync(persistPreference: false);
             AutoMode.IsChecked = false;
             StatusText.Text = "Automatic mode could not access a supported display.";
         }
@@ -379,7 +387,7 @@ public partial class MainWindow : Window
         return true;
     }
 
-    private async Task StopAutomaticAsync()
+    private async Task StopAutomaticAsync(bool persistPreference = false)
     {
         var cancellation = _automaticCancellation;
         var loop = _automaticLoop;
@@ -400,6 +408,11 @@ public partial class MainWindow : Window
         AutoMode.Content = "Automatic off";
         CameraStatus.Text = "Camera is off while automatic mode is off.";
         ScreenStatus.Text = "Screen is not sampled while automatic mode is off.";
+        if (persistPreference && _isLoaded)
+        {
+            var settings = await _settingsStore.LoadSettingsAsync();
+            await _settingsStore.SaveSettingsAsync(settings with { AutomaticEnabled = false });
+        }
     }
 
     private void OpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -448,6 +461,31 @@ public partial class MainWindow : Window
         if (WindowState == WindowState.Minimized) HideToTray();
     }
 
+    private void WindowTitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != System.Windows.Input.MouseButton.Left) return;
+        if (e.ClickCount == 2)
+        {
+            ToggleMaximize();
+            return;
+        }
+        try { DragMove(); }
+        catch (InvalidOperationException) { }
+    }
+
+    private void MinimizeWindow_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void MaximizeWindow_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+
+    private void ToggleMaximize()
+    {
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        MaximizeButton.Content = WindowState == WindowState.Maximized ? "❐" : "□";
+        MaximizeButton.ToolTip = WindowState == WindowState.Maximized ? "Restore" : "Maximize";
+    }
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
+
     private void MainWindow_Closing(object? sender, CancelEventArgs e)
     {
         if (!_allowClose)
@@ -464,7 +502,7 @@ public partial class MainWindow : Window
 
     private async Task ExitAsync()
     {
-        await StopAutomaticAsync();
+        await StopAutomaticAsync(persistPreference: false);
         _allowClose = true;
         Close();
     }

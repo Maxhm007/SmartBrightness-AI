@@ -1,5 +1,13 @@
 # Changelog
 
+v0.8.0 - 08-Dec-2026 - 11:58 PM - Automatic startup and working transparency
+
+- Enabled automatic brightness by default for fresh installs and migrated existing settings once; subsequent on/off choices are remembered.
+- Enabled WPF layered transparency with a custom title bar, desktop-visible window opacity, and minimize/maximize/close-to-tray controls.
+- Built the solution with zero warnings and errors and compiled the self-contained Windows installer.
+- Installed v0.8.0 on this PC. The active instance reports webcam and screen sensing every five seconds; duplicate process from installer restart was closed.
+- Visually confirmed the desktop is visible through the app window at 81% opacity. Physical brightness changes remain unverified.
+
 v0.7.0 - 08-Dec-2026 - 11:38 PM - Eye protection dimming
 
 - Added a persisted Eye protection on/off toggle that reduces manual and automatic brightness targets by 10%, respecting the configured minimum.

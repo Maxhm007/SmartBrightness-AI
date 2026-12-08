@@ -7,17 +7,17 @@ SmartBrightness AI is a local-first Windows 10/11 x64 brightness controller buil
 ## Architecture
 
 - `src/SmartBrightness.Core` contains the platform-independent weighted fusion, smoothing, hysteresis, and bounded brightness policy.
-- `src/SmartBrightness.App` contains the WPF shell, local settings/history, Windows WMI internal-display adapter, sensor samplers, app opacity, and notification-area lifecycle.
+- `src/SmartBrightness.App` contains the WPF shell, local settings/history, Windows WMI internal-display adapter, sensor samplers, a layered transparent custom-framed window, and notification-area lifecycle.
 - `scripts/SmartBrightness.IconGenerator` draws the sun-and-display application mark and writes a multi-resolution Windows icon; the icon is embedded in the executable and used by the WPF window and tray.
 - Webcam frames are sampled with OpenCvSharp only while automatic mode is enabled. Camera handles and image buffers are disposed after each sample.
 - Screen content uses a 48 × 36 in-memory sample for each connected display, excluding the app window region; the sample buffer is discarded after computing a numeric value.
 - Numeric measurements and brightness history are stored under `%LOCALAPPDATA%\SmartBrightnessAI`; images, screenshots, and telemetry are not stored or uploaded.
-- Automatic mode starts only after the user turns it on and a WMI-compatible internal display is detected. Webcam and screen sampling run on a five-second cadence and stop when auto mode is turned off or the process exits.
+- Automatic mode is on by default, including after migrating pre-0.8 settings once. Afterward the user's on/off choice is persisted. Webcam and screen sampling run on a five-second cadence and stop when automatic mode is turned off or the process exits.
 - Closing or minimizing hides the main window and leaves the app in the notification area. The tray menu can reopen it or exit.
 - `tests/SmartBrightness.Core.Tests` contains deterministic sensor-fusion tests.
 - `scripts/build-windows-installer.ps1` publishes the app self-contained for x64 and compiles the per-user Inno Setup installer.
 - `BackgroundUpdateService` checks public GitHub Releases at launch and every six hours while running, downloads only the installer matching a newer semantic version, verifies GitHub's SHA-256 release-asset digest, then launches a silent per-user upgrade. Inno Setup uses Windows Restart Manager to close and restart the app around file replacement.
-- Windows sign-in startup is controlled by the **Start with Windows** checkbox and uses the current user's Run registry key. It is enabled by default on first launch; its `--background` launch argument opens the process hidden in the notification area. Automatic brightness remains off and camera access is not requested at sign-in.
+- Windows sign-in startup is controlled by the **Start with Windows** checkbox and uses the current user's Run registry key. It is enabled by default on first launch; its `--background` launch argument opens the process hidden in the notification area. Automatic brightness defaults on, so camera access is requested only while auto mode runs.
 - Eye protection is an independent, persisted toggle. When enabled, it applies a 10% relative reduction to manual or automatic target brightness while respecting the configured minimum; it defaults off.
 - `.github/workflows/release-windows.yml` builds and publishes the installer when a `vX.Y.Z` tag is pushed.
 
@@ -29,6 +29,10 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 
 ## Verified state
 
+- The v0.8.0 solution built with zero warnings and errors; the self-contained x64 installer compiled locally.
+- Installed v0.8.0 over v0.7 on this PC. Existing settings migrated to automatic brightness on and the preference marker is saved; the active instance reports five-second webcam and screen sampling. An installer restart briefly left a duplicate app process; the failed duplicate was closed.
+- Visually confirmed the layered window shows the desktop through it at the stored 81% opacity. The custom title bar exposes minimize, maximize, and close-to-tray controls.
+- Automatic sampling and WMI brightness updates worked in the active v0.8 instance during UI inspection; physical panel brightness change remains unverified.
 - Full solution build succeeded with zero warnings and errors after the current changes.
 - All 7 core tests passed.
 - This Windows machine returned numeric webcam and screen samples from a one-shot local probe.
@@ -41,7 +45,7 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 - Generated and inspected the SmartBrightness sun-and-display icon. The v0.6.0 app solution built with zero warnings and errors, the self-contained installer compiled locally, and GitHub Actions published the release with a valid SHA-256 asset digest.
 - Installed v0.6.0 on this PC and confirmed the app runs hidden in the tray with the sign-in entry still pointing to it. Automatic brightness remains off until enabled; the five-second sensor cadence and physical brightness changes have not been hardware-verified.
 - The v0.7.0 solution built with zero warnings and errors; its self-contained installer compiled locally and GitHub Actions published it with a SHA-256 release-asset digest.
-- Installed the local v0.7.0 installer over v0.6. The app is running from the per-user install in the notification area, and the Windows sign-in Run entry remains enabled. The eye-protection control defaults off; physical dimming behavior remains unverified on this display.
+- Installed the local v0.7.0 installer over v0.6. The app was running from the per-user install in the notification area, and the Windows sign-in Run entry remained enabled. Physical eye-protection dimming was unverified on this display.
 - The WMI provider detected a supported internal display, but changing physical brightness from the new automatic loop has not been hardware-verified.
 - Visual opacity quality, Windows sleep/resume, multi-monitor protected content, and installation on another machine remain unverified.
 - Installer is unsigned; SmartScreen and code-signing behavior remain unverified.

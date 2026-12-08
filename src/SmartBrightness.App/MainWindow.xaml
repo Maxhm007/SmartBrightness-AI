@@ -12,7 +12,7 @@
                 <TextBlock Text="Window transparency" Foreground="#A7B4C5" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <Slider x:Name="OpacitySlider" Minimum="60" Maximum="100" Value="92" Width="90" VerticalAlignment="Center" ValueChanged="OpacitySlider_ValueChanged"/>
                 <TextBlock x:Name="OpacityValue" Text="92%" Foreground="#A7B4C5" VerticalAlignment="Center" Margin="8,0,16,0"/>
-                <ToggleButton x:Name="AutoMode" Content="Automatic off" IsChecked="False" Click="AutoMode_Click" VerticalAlignment="Center" Padding="18,11" />
+                <ToggleButton x:Name="AutoMode" Content="Automatic off" IsChecked="False" Style="{StaticResource ModeToggleButton}" Click="AutoMode_Click" VerticalAlignment="Center" Padding="18,11" />
             </StackPanel>
         </DockPanel>
         <Border Grid.Row="1" Background="{StaticResource CardBackground}" CornerRadius="20" Padding="28" Margin="0,0,0,20">
@@ -26,7 +26,11 @@
                 <TextBlock Text="Manual control" FontSize="18" FontWeight="SemiBold"/><TextBlock Text="Set a comfortable level for this display." Foreground="#A7B4C5" Margin="0,7,0,20" TextWrapping="Wrap"/>
                 <Slider x:Name="BrightnessSlider" Minimum="10" Maximum="100" Value="50" TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="BrightnessSlider_ValueChanged"/>
                 <DockPanel Margin="0,6,0,18"><TextBlock Text="10%" Foreground="#93A4B8"/><TextBlock Text="100%" Foreground="#93A4B8" DockPanel.Dock="Right"/></DockPanel>
-                <Button Content="Apply brightness" HorizontalAlignment="Left" Click="Apply_Click"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Apply brightness" HorizontalAlignment="Left" Click="Apply_Click"/>
+                    <ToggleButton x:Name="EyeProtectionMode" Content="Eye protection off" IsChecked="False" Style="{StaticResource ModeToggleButton}" Margin="12,0,0,0" Click="EyeProtectionMode_Click"/>
+                </StackPanel>
+                <TextBlock Text="Eye protection dims the chosen brightness by 10% and respects your minimum level." Foreground="#93A4B8" Margin="0,10,0,0" TextWrapping="Wrap"/>
             </StackPanel></Border>
             <Border Grid.Column="2" Background="{StaticResource CardBackground}" CornerRadius="18" Padding="24"><StackPanel>
                 <TextBlock Text="Light signals" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,18"/>

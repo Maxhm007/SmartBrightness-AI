@@ -1,5 +1,11 @@
 # Changelog
 
+v0.7.0 - 08-Dec-2026 - 11:38 PM - Eye protection dimming
+
+- Added a persisted Eye protection on/off toggle that reduces manual and automatic brightness targets by 10%, respecting the configured minimum.
+- Kept eye protection off by default and surfaced the active state in the control and automatic status.
+- The solution built with zero warnings and errors and the self-contained installer compiled locally; the GitHub release workflow and installed toggle behavior remain to be verified.
+
 v0.6.0 - 08-Dec-2026 - 11:20 PM - Five-second sensing and app icon
 
 - Added a generated multi-resolution sun-and-display icon to the executable, WPF window, and notification-area tray.

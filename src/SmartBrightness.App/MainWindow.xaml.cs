@@ -57,6 +57,8 @@ public partial class MainWindow : Window
             BrightnessSlider.Maximum = settings.Maximum;
             BrightnessSlider.Value = settings.Brightness;
             OpacitySlider.Value = settings.WindowOpacity * 100;
+            EyeProtectionMode.IsChecked = settings.EyeProtectionEnabled;
+            UpdateEyeProtectionLabel();
             _preferredCameraIndex = settings.CameraIndex;
             InitializeTrayIcon();
             ConfigureStartupPreference();
@@ -163,7 +165,42 @@ public partial class MainWindow : Window
 
     private void BrightnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (BrightnessValue is not null) BrightnessValue.Text = $"{e.NewValue:0}%";
+        if (BrightnessValue is not null) BrightnessValue.Text = $"{GetEffectiveBrightness(e.NewValue):0}%";
+    }
+
+    private double GetEffectiveBrightness(double requestedBrightness)
+    {
+        var minimum = BrightnessSlider?.Minimum ?? 10;
+        var maximum = BrightnessSlider?.Maximum ?? 100;
+        var boundedBrightness = Math.Clamp(requestedBrightness, minimum, maximum);
+        return EyeProtectionMode?.IsChecked == true
+            ? Math.Max(minimum, boundedBrightness * 0.9)
+            : boundedBrightness;
+    }
+
+    private void UpdateEyeProtectionLabel() =>
+        EyeProtectionMode.Content = EyeProtectionMode.IsChecked == true ? "Eye protection on · 10% dimmer" : "Eye protection off";
+
+    private async void EyeProtectionMode_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateEyeProtectionLabel();
+        BrightnessValue.Text = $"{GetEffectiveBrightness(BrightnessSlider.Value):0}%";
+        if (!_isLoaded) return;
+
+        var enabled = EyeProtectionMode.IsChecked == true;
+        try
+        {
+            var settings = await _settingsStore.LoadSettingsAsync();
+            await _settingsStore.SaveSettingsAsync(settings with { EyeProtectionEnabled = enabled });
+            var applied = _supportedDisplayCount > 0 && await ApplyBrightnessAsync(BrightnessSlider.Value, null, null);
+            StatusText.Text = applied
+                ? enabled ? "Eye protection on · brightness reduced by 10%." : "Eye protection off · normal brightness."
+                : "Eye protection preference saved; no supported display was changed.";
+        }
+        catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or IOException)
+        {
+            StatusText.Text = "Could not apply the eye-protection brightness setting.";
+        }
     }
 
     private async void Apply_Click(object sender, RoutedEventArgs e)
@@ -295,7 +332,8 @@ public partial class MainWindow : Window
                         continue;
                     }
                 }
-                StatusText.Text = $"Automatic brightness is on · next sample in five seconds · {decision.Reason}.";
+                var eyeProtectionState = EyeProtectionMode.IsChecked == true ? " · eye protection on" : string.Empty;
+                StatusText.Text = $"Automatic brightness is on · next sample in five seconds{eyeProtectionState} · {decision.Reason}.";
                 await DelayUntilNextSampleAsync(cycleStarted, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { break; }
@@ -316,16 +354,27 @@ public partial class MainWindow : Window
 
     private async Task<bool> ApplyBrightnessAsync(double brightness, double? ambientLight, double? screenLuminance, CancellationToken cancellationToken = default)
     {
-        var count = await _brightnessController.SetAllAsync((byte)Math.Round(brightness), cancellationToken);
+        var requestedBrightness = Math.Clamp(brightness, BrightnessSlider.Minimum, BrightnessSlider.Maximum);
+        var appliedBrightness = GetEffectiveBrightness(requestedBrightness);
+        var count = await _brightnessController.SetAllAsync((byte)Math.Round(appliedBrightness), cancellationToken);
         if (count == 0)
         {
             StatusText.Text = "No supported internal display was changed.";
             return false;
         }
-        BrightnessValue.Text = $"{brightness:0}%";
-        BrightnessSlider.Value = brightness;
-        await _settingsStore.SaveSettingsAsync(new UserSettings(brightness, BrightnessSlider.Minimum, BrightnessSlider.Maximum, Opacity, false, _cameraIndex ?? 0), cancellationToken);
-        await _settingsStore.AppendActivityAsync(brightness, ambientLight, screenLuminance, cancellationToken);
+        BrightnessValue.Text = $"{appliedBrightness:0}%";
+        BrightnessSlider.Value = requestedBrightness;
+        var settings = await _settingsStore.LoadSettingsAsync(cancellationToken);
+        await _settingsStore.SaveSettingsAsync(settings with
+        {
+            Brightness = requestedBrightness,
+            Minimum = BrightnessSlider.Minimum,
+            Maximum = BrightnessSlider.Maximum,
+            WindowOpacity = Opacity,
+            CameraIndex = _cameraIndex ?? settings.CameraIndex,
+            EyeProtectionEnabled = EyeProtectionMode.IsChecked == true
+        }, cancellationToken);
+        await _settingsStore.AppendActivityAsync(appliedBrightness, ambientLight, screenLuminance, cancellationToken);
         if (_automaticCancellation is null) StatusText.Text = $"Brightness applied to {count} internal display(s).";
         return true;
     }

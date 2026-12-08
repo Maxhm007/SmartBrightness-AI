@@ -18,6 +18,7 @@ SmartBrightness AI is a local-first Windows 10/11 x64 brightness controller buil
 - `scripts/build-windows-installer.ps1` publishes the app self-contained for x64 and compiles the per-user Inno Setup installer.
 - `BackgroundUpdateService` checks public GitHub Releases at launch and every six hours while running, downloads only the installer matching a newer semantic version, verifies GitHub's SHA-256 release-asset digest, then launches a silent per-user upgrade. Inno Setup uses Windows Restart Manager to close and restart the app around file replacement.
 - Windows sign-in startup is controlled by the **Start with Windows** checkbox and uses the current user's Run registry key. It is enabled by default on first launch; its `--background` launch argument opens the process hidden in the notification area. Automatic brightness remains off and camera access is not requested at sign-in.
+- Eye protection is an independent, persisted toggle. When enabled, it applies a 10% relative reduction to manual or automatic target brightness while respecting the configured minimum; it defaults off.
 - `.github/workflows/release-windows.yml` builds and publishes the installer when a `vX.Y.Z` tag is pushed.
 
 Sensor weights, camera exposure mapping, screen-content bias, and time-of-day values are provisional. The webcam is not a lux meter and the screen sample is not measured physical panel luminance.
@@ -39,6 +40,7 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 - Installed the local v0.5.0 installer on this PC. The registered app version reads 0.5.0; launching with `--background` left the process running with no visible main window and wrote the expected per-user Windows sign-in Run entry.
 - Generated and inspected the SmartBrightness sun-and-display icon. The v0.6.0 app solution built with zero warnings and errors, the self-contained installer compiled locally, and GitHub Actions published the release with a valid SHA-256 asset digest.
 - Installed v0.6.0 on this PC and confirmed the app runs hidden in the tray with the sign-in entry still pointing to it. Automatic brightness remains off until enabled; the five-second sensor cadence and physical brightness changes have not been hardware-verified.
+- The v0.7.0 solution built with zero warnings and errors, and its self-contained installer compiled locally; the release workflow and installed toggle behavior remain to be verified.
 - The WMI provider detected a supported internal display, but changing physical brightness from the new automatic loop has not been hardware-verified.
 - Visual opacity quality, Windows sleep/resume, multi-monitor protected content, and installation on another machine remain unverified.
 - Installer is unsigned; SmartScreen and code-signing behavior remain unverified.

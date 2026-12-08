@@ -16,13 +16,14 @@ SmartBrightness AI is a local-first Windows 10/11 x64 brightness controller buil
 - `tests/SmartBrightness.Core.Tests` contains deterministic sensor-fusion tests.
 - `scripts/build-windows-installer.ps1` publishes the app self-contained for x64 and compiles the per-user Inno Setup installer.
 - `BackgroundUpdateService` checks public GitHub Releases at launch and every six hours while running, downloads only the installer matching a newer semantic version, verifies GitHub's SHA-256 release-asset digest, then launches a silent per-user upgrade. Inno Setup uses Windows Restart Manager to close and restart the app around file replacement.
+- Windows sign-in startup is controlled by the **Start with Windows** checkbox and uses the current user's Run registry key. It is enabled by default on first launch; its `--background` launch argument opens the process hidden in the notification area. Automatic brightness remains off and camera access is not requested at sign-in.
 - `.github/workflows/release-windows.yml` builds and publishes the installer when a `vX.Y.Z` tag is pushed.
 
 Sensor weights, camera exposure mapping, screen-content bias, and time-of-day values are provisional. The webcam is not a lux meter and the screen sample is not measured physical panel luminance.
 
 ## Setup
 
-Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.sln` and `dotnet test SmartBrightness.sln`. For an installer, install Inno Setup 7 and run `scripts/build-windows-installer.ps1`.
+Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.sln` and `dotnet test SmartBrightness.sln`. For an installer, install Inno Setup 6 or 7 and run `scripts/build-windows-installer.ps1`.
 
 ## Verified state
 
@@ -32,6 +33,7 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 - A close-message check confirmed the app window hides while its process remains running; it was then stopped for cleanup.
 - The self-contained installer successfully installed to a temporary directory, launched the app window, uninstalled successfully, and removed that directory.
 - The 0.4.0 app and installer build succeeded locally with zero warnings and errors; the v0.4.0-to-future-version update path has not yet been exercised on a separate installed machine.
+- The v0.5.0 solution build succeeded with zero warnings and errors, and its self-contained x64 installer compiled locally. Sign-in launch visibility and startup preference behavior remain to be verified at runtime.
 - The WMI provider detected a supported internal display, but changing physical brightness from the new automatic loop has not been hardware-verified.
 - Visual opacity quality, Windows sleep/resume, multi-monitor protected content, and installation on another machine remain unverified.
 - Installer is unsigned; SmartScreen and code-signing behavior remain unverified.

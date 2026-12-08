@@ -3,6 +3,8 @@ using System.IO;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
+using System.Security;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -15,12 +17,17 @@ namespace SmartBrightness.App;
 public partial class MainWindow : Window
 {
     private static readonly TimeSpan SamplingInterval = TimeSpan.FromMinutes(1);
+    private const string StartupRunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string StartupPreferenceKeyPath = @"Software\SmartBrightnessAI";
+    private const string StartupRunValueName = "SmartBrightnessAI";
+    private const string StartupPreferenceValueName = "StartupPreferenceConfigured";
     private readonly WindowsBrightnessController _brightnessController = new();
     private readonly LocalSettingsStore _settingsStore = new();
     private readonly WebcamSampler _webcamSampler = new();
     private readonly ScreenContentSampler _screenSampler = new();
     private readonly CancellationTokenSource _updateCancellation = new();
     private readonly BackgroundUpdateService _updateService;
+    private readonly bool _startInTray;
     private Forms.NotifyIcon? _trayIcon;
     private Forms.ToolStripMenuItem? _trayAutoItem;
     private CancellationTokenSource? _automaticCancellation;
@@ -31,14 +38,16 @@ public partial class MainWindow : Window
     private bool _isLoaded;
     private bool _allowClose;
 
-    public MainWindow()
+    public MainWindow(bool startInTray = false)
     {
+        _startInTray = startInTray;
         InitializeComponent();
         _updateService = new BackgroundUpdateService(StartUpdateInstaller);
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        if (_startInTray) HideToTray();
         _ = _updateService.RunAsync(_updateCancellation.Token);
         _ = RegisterApplicationRestart(null, 0);
         try
@@ -50,6 +59,7 @@ public partial class MainWindow : Window
             OpacitySlider.Value = settings.WindowOpacity * 100;
             _preferredCameraIndex = settings.CameraIndex;
             InitializeTrayIcon();
+            ConfigureStartupPreference();
             var displays = await _brightnessController.DetectAsync();
             _supportedDisplayCount = displays.Count;
             StatusText.Text = displays.Count == 0
@@ -63,6 +73,62 @@ public partial class MainWindow : Window
             InitializeTrayIcon();
             _isLoaded = true;
         }
+    }
+
+    private void ConfigureStartupPreference()
+    {
+        try
+        {
+            using var preferences = Registry.CurrentUser.CreateSubKey(StartupPreferenceKeyPath, writable: true);
+            if (preferences?.GetValue(StartupPreferenceValueName) is not int)
+            {
+                SetRunAtSignIn(true);
+                preferences?.SetValue(StartupPreferenceValueName, 1, RegistryValueKind.DWord);
+            }
+            StartAtLoginToggle.IsChecked = IsRunAtSignInEnabled();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            StatusText.Text = "Could not read or save the Windows sign-in preference.";
+        }
+    }
+
+    private void StartAtLogin_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_isLoaded || StartAtLoginToggle.IsChecked is not { } enabled) return;
+        try
+        {
+            SetRunAtSignIn(enabled);
+            using var preferences = Registry.CurrentUser.CreateSubKey(StartupPreferenceKeyPath, writable: true);
+            preferences?.SetValue(StartupPreferenceValueName, 1, RegistryValueKind.DWord);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            StartAtLoginToggle.IsChecked = !enabled;
+            StatusText.Text = "Could not change the Windows sign-in preference.";
+        }
+    }
+
+    private static bool IsRunAtSignInEnabled()
+    {
+        using var runKey = Registry.CurrentUser.OpenSubKey(StartupRunKeyPath, writable: false);
+        return runKey?.GetValue(StartupRunValueName) is string command &&
+               command.Contains("--background", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void SetRunAtSignIn(bool enabled)
+    {
+        using var runKey = Registry.CurrentUser.CreateSubKey(StartupRunKeyPath, writable: true)
+            ?? throw new IOException("Could not open the current user's sign-in startup settings.");
+        if (!enabled)
+        {
+            runKey.DeleteValue(StartupRunValueName, throwOnMissingValue: false);
+            return;
+        }
+
+        var executablePath = Environment.ProcessPath
+            ?? throw new IOException("Could not determine the application executable path.");
+        runKey.SetValue(StartupRunValueName, $"\"{executablePath}\" --background", RegistryValueKind.String);
     }
 
     private void InitializeTrayIcon()

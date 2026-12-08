@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.4.0"
+  #define AppVersion "0.5.0"
 #endif
 
 [Setup]
@@ -35,3 +35,13 @@ Name: "{autodesktop}\SmartBrightness AI"; Filename: "{app}\SmartBrightness.App.e
 
 [Run]
 Filename: "{app}\SmartBrightness.App.exe"; Description: "Launch SmartBrightness AI"; Flags: postinstall skipifsilent nowait
+
+[Code]
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+  begin
+    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'SmartBrightnessAI');
+    RegDeleteValue(HKEY_CURRENT_USER, 'Software\SmartBrightnessAI', 'StartupPreferenceConfigured');
+  end;
+end;

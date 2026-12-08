@@ -35,6 +35,9 @@
                 <TextBlock Text="Privacy and readability" FontSize="14" FontWeight="SemiBold"/><TextBlock Text="Samples run locally every minute only while auto mode is on. Frames and screen pixels are discarded after measuring. Webcam exposure can change its light estimate; dark screen content only applies a limited dimming influence." Foreground="#A7B4C5" TextWrapping="Wrap" Margin="0,5,0,0"/>
             </StackPanel></Border>
         </Grid>
-        <TextBlock Grid.Row="3" Text="Close hides SmartBrightness AI in the notification area. Choose Exit from its icon to quit." Foreground="#93A4B8" FontSize="12" Margin="2,18,0,0"/>
+        <DockPanel Grid.Row="3" Margin="2,18,0,0" LastChildFill="False">
+            <CheckBox x:Name="StartAtLoginToggle" Content="Start with Windows (tray only; brightness stays off)" Foreground="#A7B4C5" VerticalAlignment="Center" Checked="StartAtLogin_Changed" Unchecked="StartAtLogin_Changed"/>
+            <TextBlock Text="Close hides SmartBrightness AI in the notification area. Choose Exit from its icon to quit." Foreground="#93A4B8" FontSize="12" Margin="16,0,0,0" VerticalAlignment="Center"/>
+        </DockPanel>
     </Grid>
 </Window>

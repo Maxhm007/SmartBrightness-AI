@@ -5,7 +5,7 @@ v0.5.0 - 08-Dec-2026 - 09:00 PM - Sign-in startup in notification area
 - Added a Start with Windows preference that launches the app hidden in the notification area, keeping background update checks active after sign-in.
 - Enabled sign-in startup by default on first run with an in-app opt-out; automatic brightness and webcam access stay off until enabled separately.
 - Added uninstall cleanup for the per-user startup entry and preference marker.
-- The application solution built with zero warnings and errors, and the v0.5.0 installer compiled successfully; sign-in startup behavior has not yet been runtime-verified.
+- The application solution built with zero warnings and errors; GitHub Actions built and published the v0.5.0 installer with a release-asset SHA-256 digest. Sign-in startup behavior has not yet been runtime-verified.
 
 v0.4.0 - 19-Nov-2026 - 09:04 AM - Background Windows updates
 

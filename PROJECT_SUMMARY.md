@@ -34,6 +34,7 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 - The self-contained installer successfully installed to a temporary directory, launched the app window, uninstalled successfully, and removed that directory.
 - The 0.4.0 app and installer build succeeded locally with zero warnings and errors; the v0.4.0-to-future-version update path has not yet been exercised on a separate installed machine.
 - The v0.5.0 solution build succeeded with zero warnings and errors, and its self-contained x64 installer compiled locally. Sign-in launch visibility and startup preference behavior remain to be verified at runtime.
+- GitHub Actions successfully built and published `SmartBrightnessAI-Setup-0.5.0.exe` for tag `v0.5.0`; GitHub returned the SHA-256 release-asset digest used by the updater.
 - The WMI provider detected a supported internal display, but changing physical brightness from the new automatic loop has not been hardware-verified.
 - Visual opacity quality, Windows sleep/resume, multi-monitor protected content, and installation on another machine remain unverified.
 - Installer is unsigned; SmartScreen and code-signing behavior remain unverified.

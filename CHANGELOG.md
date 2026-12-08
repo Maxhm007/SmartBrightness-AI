@@ -4,7 +4,8 @@ v0.7.0 - 08-Dec-2026 - 11:38 PM - Eye protection dimming
 
 - Added a persisted Eye protection on/off toggle that reduces manual and automatic brightness targets by 10%, respecting the configured minimum.
 - Kept eye protection off by default and surfaced the active state in the control and automatic status.
-- The solution built with zero warnings and errors and the self-contained installer compiled locally; the GitHub release workflow and installed toggle behavior remain to be verified.
+- The solution built with zero warnings and errors; the self-contained installer compiled locally and GitHub Actions published it with a SHA-256 release-asset digest.
+- Installed v0.7.0 over the prior version on this PC; the app runs in the tray with sign-in startup enabled. The eye-protection toggle starts off, and hardware dimming behavior remains unverified.
 
 v0.6.0 - 08-Dec-2026 - 11:20 PM - Five-second sensing and app icon
 

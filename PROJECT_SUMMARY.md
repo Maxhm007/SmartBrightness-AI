@@ -40,7 +40,8 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 - Installed the local v0.5.0 installer on this PC. The registered app version reads 0.5.0; launching with `--background` left the process running with no visible main window and wrote the expected per-user Windows sign-in Run entry.
 - Generated and inspected the SmartBrightness sun-and-display icon. The v0.6.0 app solution built with zero warnings and errors, the self-contained installer compiled locally, and GitHub Actions published the release with a valid SHA-256 asset digest.
 - Installed v0.6.0 on this PC and confirmed the app runs hidden in the tray with the sign-in entry still pointing to it. Automatic brightness remains off until enabled; the five-second sensor cadence and physical brightness changes have not been hardware-verified.
-- The v0.7.0 solution built with zero warnings and errors, and its self-contained installer compiled locally; the release workflow and installed toggle behavior remain to be verified.
+- The v0.7.0 solution built with zero warnings and errors; its self-contained installer compiled locally and GitHub Actions published it with a SHA-256 release-asset digest.
+- Installed the local v0.7.0 installer over v0.6. The app is running from the per-user install in the notification area, and the Windows sign-in Run entry remains enabled. The eye-protection control defaults off; physical dimming behavior remains unverified on this display.
 - The WMI provider detected a supported internal display, but changing physical brightness from the new automatic loop has not been hardware-verified.
 - Visual opacity quality, Windows sleep/resume, multi-monitor protected content, and installation on another machine remain unverified.
 - Installer is unsigned; SmartScreen and code-signing behavior remain unverified.

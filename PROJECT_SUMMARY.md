@@ -8,10 +8,11 @@ SmartBrightness AI is a local-first Windows 10/11 x64 brightness controller buil
 
 - `src/SmartBrightness.Core` contains the platform-independent weighted fusion, smoothing, hysteresis, and bounded brightness policy.
 - `src/SmartBrightness.App` contains the WPF shell, local settings/history, Windows WMI internal-display adapter, sensor samplers, app opacity, and notification-area lifecycle.
+- `scripts/SmartBrightness.IconGenerator` draws the sun-and-display application mark and writes a multi-resolution Windows icon; the icon is embedded in the executable and used by the WPF window and tray.
 - Webcam frames are sampled with OpenCvSharp only while automatic mode is enabled. Camera handles and image buffers are disposed after each sample.
 - Screen content uses a 48 × 36 in-memory sample for each connected display, excluding the app window region; the sample buffer is discarded after computing a numeric value.
 - Numeric measurements and brightness history are stored under `%LOCALAPPDATA%\SmartBrightnessAI`; images, screenshots, and telemetry are not stored or uploaded.
-- Automatic mode starts only after the user turns it on and a WMI-compatible internal display is detected. Sampling runs once per minute and stops when auto mode is turned off or the process exits.
+- Automatic mode starts only after the user turns it on and a WMI-compatible internal display is detected. Webcam and screen sampling run on a five-second cadence and stop when auto mode is turned off or the process exits.
 - Closing or minimizing hides the main window and leaves the app in the notification area. The tray menu can reopen it or exit.
 - `tests/SmartBrightness.Core.Tests` contains deterministic sensor-fusion tests.
 - `scripts/build-windows-installer.ps1` publishes the app self-contained for x64 and compiles the per-user Inno Setup installer.
@@ -36,6 +37,7 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 - The v0.5.0 solution build succeeded with zero warnings and errors, and its self-contained x64 installer compiled locally. Sign-in launch visibility and startup preference behavior remain to be verified at runtime.
 - GitHub Actions successfully built and published `SmartBrightnessAI-Setup-0.5.0.exe` for tag `v0.5.0`; GitHub returned the SHA-256 release-asset digest used by the updater.
 - Installed the local v0.5.0 installer on this PC. The registered app version reads 0.5.0; launching with `--background` left the process running with no visible main window and wrote the expected per-user Windows sign-in Run entry.
+- Generated and inspected the SmartBrightness sun-and-display icon. The v0.6.0 app solution built with zero warnings and errors, and the self-contained installer compiled locally; the GitHub release workflow and installed five-second sampling remain unverified.
 - The WMI provider detected a supported internal display, but changing physical brightness from the new automatic loop has not been hardware-verified.
 - Visual opacity quality, Windows sleep/resume, multi-monitor protected content, and installation on another machine remain unverified.
 - Installer is unsigned; SmartScreen and code-signing behavior remain unverified.

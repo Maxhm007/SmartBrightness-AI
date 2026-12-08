@@ -16,7 +16,7 @@ namespace SmartBrightness.App;
 
 public partial class MainWindow : Window
 {
-    private static readonly TimeSpan SamplingInterval = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan SamplingInterval = TimeSpan.FromSeconds(5);
     private const string StartupRunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string StartupPreferenceKeyPath = @"Software\SmartBrightnessAI";
     private const string StartupRunValueName = "SmartBrightnessAI";
@@ -149,9 +149,11 @@ public partial class MainWindow : Window
         menu.Items.Add(_trayAutoItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Exit", null, async (_, _) => await ExitAsync());
+        var executablePath = Environment.ProcessPath;
+        var appIcon = executablePath is not null ? System.Drawing.Icon.ExtractAssociatedIcon(executablePath) : null;
         _trayIcon = new Forms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = appIcon ?? System.Drawing.SystemIcons.Application,
             Text = "SmartBrightness AI",
             ContextMenuStrip = menu,
             Visible = true
@@ -224,7 +226,7 @@ public partial class MainWindow : Window
                 _trayAutoItem.Text = "Pause automatic brightness";
             }
             AutoMode.Content = "Automatic on";
-            StatusText.Text = "Automatic brightness is on · sampling every minute.";
+            StatusText.Text = "Automatic brightness is on · sampling every five seconds.";
             _automaticLoop = RunAutomaticLoopAsync(_automaticCancellation.Token);
         }
         catch (OperationCanceledException)
@@ -252,6 +254,7 @@ public partial class MainWindow : Window
         var firstSample = true;
         while (!cancellationToken.IsCancellationRequested)
         {
+            var cycleStarted = Stopwatch.GetTimestamp();
             try
             {
                 var cameraTask = _cameraIndex is { } index
@@ -292,17 +295,23 @@ public partial class MainWindow : Window
                         continue;
                     }
                 }
-                StatusText.Text = $"Automatic brightness is on · next sample in one minute · {decision.Reason}.";
-                await Task.Delay(SamplingInterval, cancellationToken);
+                StatusText.Text = $"Automatic brightness is on · next sample in five seconds · {decision.Reason}.";
+                await DelayUntilNextSampleAsync(cycleStarted, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { break; }
             catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
             {
-                StatusText.Text = "A sensor or display failed. Automatic mode will retry in one minute.";
+                StatusText.Text = "A sensor or display failed. Automatic mode will retry in five seconds.";
                 try { await Task.Delay(SamplingInterval, cancellationToken); }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { break; }
             }
         }
+    }
+
+    private static Task DelayUntilNextSampleAsync(long cycleStarted, CancellationToken cancellationToken)
+    {
+        var remaining = SamplingInterval - Stopwatch.GetElapsedTime(cycleStarted);
+        return remaining > TimeSpan.Zero ? Task.Delay(remaining, cancellationToken) : Task.CompletedTask;
     }
 
     private async Task<bool> ApplyBrightnessAsync(double brightness, double? ambientLight, double? screenLuminance, CancellationToken cancellationToken = default)

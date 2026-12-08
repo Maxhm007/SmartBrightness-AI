@@ -1,5 +1,11 @@
 # Changelog
 
+v0.6.0 - 08-Dec-2026 - 11:20 PM - Five-second sensing and app icon
+
+- Added a generated multi-resolution sun-and-display icon to the executable, WPF window, and notification-area tray.
+- Changed automatic webcam and screen sampling to a five-second cadence and updated user-facing timing messages.
+- The solution built with zero warnings and errors and the self-contained installer compiled locally; the GitHub release workflow and installed five-second cadence remain to be verified.
+
 v0.5.0 - 08-Dec-2026 - 09:00 PM - Sign-in startup in notification area
 
 - Added a Start with Windows preference that launches the app hidden in the notification area, keeping background update checks active after sign-in.

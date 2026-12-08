@@ -1,6 +1,6 @@
 param(
     [string] $InnoCompiler,
-    [string] $Version = '0.5.0'
+    [string] $Version = '0.6.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -8,6 +8,8 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $repoRoot 'src\SmartBrightness.App\SmartBrightness.App.csproj'
 $publishDir = Join-Path $repoRoot 'artifacts\publish\win-x64'
 $installerScript = Join-Path $repoRoot 'installer\SmartBrightnessAI.iss'
+$iconProject = Join-Path $repoRoot 'scripts\SmartBrightness.IconGenerator\SmartBrightness.IconGenerator.csproj'
+$iconPath = Join-Path $repoRoot 'src\SmartBrightness.App\Assets\SmartBrightnessAI.ico'
 
 $localSdkHost = Join-Path $repoRoot '.dotnet\dotnet.exe'
 if (Test-Path -LiteralPath $localSdkHost) {
@@ -35,6 +37,10 @@ if (-not $InnoCompiler) {
 if (-not $InnoCompiler) { throw 'Inno Setup 7 compiler (ISCC.exe) not found. Install Inno Setup 7 or pass -InnoCompiler.' }
 
 New-Item -ItemType Directory -Force -Path $publishDir | Out-Null
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $iconPath) | Out-Null
+& $dotnet run --project $iconProject -c Release -- $iconPath
+if ($LASTEXITCODE -ne 0) { throw "Icon generation failed with exit code $LASTEXITCODE" }
+
 & $dotnet publish $project -c Release -r win-x64 --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false -p:Version=$Version `

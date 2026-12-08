@@ -4,9 +4,9 @@ A local-first Windows brightness utility. This version includes manual brightnes
 
 ## Install
 
-Download and run [SmartBrightnessAI-Setup-0.5.0.exe](https://github.com/Maxhm007/SmartBrightness-AI/releases/download/v0.5.0/SmartBrightnessAI-Setup-0.5.0.exe). It installs per-user under `%LOCALAPPDATA%\Programs\SmartBrightnessAI`, creates a Start menu shortcut, and offers an optional desktop shortcut. It is self-contained, so a separate .NET runtime install is not needed. Uninstall preserves settings and numeric history in `%LOCALAPPDATA%\SmartBrightnessAI`.
+Download and run [SmartBrightnessAI-Setup-0.6.0.exe](https://github.com/Maxhm007/SmartBrightness-AI/releases/download/v0.6.0/SmartBrightnessAI-Setup-0.6.0.exe). It installs per-user under `%LOCALAPPDATA%\Programs\SmartBrightnessAI`, creates a Start menu shortcut, and offers an optional desktop shortcut. It is self-contained, so a separate .NET runtime install is not needed. Uninstall preserves settings and numeric history in `%LOCALAPPDATA%\SmartBrightnessAI`.
 
-Versions installed from 0.4.0 onward check the latest public GitHub release at startup and every six hours while the app is running, including when it is in the notification area. A newer installer downloads in the background, its SHA-256 digest is checked against GitHub's release asset metadata, and it installs silently per-user. The app may close briefly and restart to finish the update. Version 0.5.0 starts with Windows in the notification area by default so update checks run after sign-in; uncheck **Start with Windows** to disable it. Automatic brightness and camera access remain off unless enabled separately. Versions older than 0.4.0 need a one-time manual upgrade to 0.5.0.
+Versions installed from 0.4.0 onward check the latest public GitHub release at startup and every six hours while the app is running, including when it is in the notification area. A newer installer downloads in the background, its SHA-256 digest is checked against GitHub's release asset metadata, and it installs silently per-user. The app may close briefly and restart to finish the update. Version 0.5.0 starts with Windows in the notification area by default so update checks run after sign-in; uncheck **Start with Windows** to disable it. Automatic brightness and camera access remain off unless enabled separately. Versions older than 0.4.0 need a one-time manual upgrade to 0.6.0.
 
 Pushing a `vX.Y.Z` tag builds a Windows x64 installer and publishes it as a GitHub release automatically. Only published stable releases are used for updates.
 
@@ -15,7 +15,7 @@ The development installer is unsigned and may trigger a Windows SmartScreen warn
 ## Use
 
 - Adjust **Window transparency** between 60% and 100%.
-- Choose **Automatic on** to enable sensing. It checks for a camera, then samples room light and screen content once per minute. Camera frames and sampled screen pixels are disposed after measurement.
+- Choose **Automatic on** to enable sensing. It checks for a camera, then samples room light and screen content every five seconds. Camera frames and sampled screen pixels are disposed after measurement.
 - Choose **Automatic off** to stop both sensors. Automatic mode remains off after restart until enabled again.
 - Close or minimize the window to keep SmartBrightness AI available from its notification-area icon. Choose **Exit** in the tray menu to stop the process.
 - Manual brightness works only when Windows exposes a compatible internal display through WMI. External monitors are not yet controlled.
@@ -31,13 +31,13 @@ dotnet build SmartBrightness.sln
 dotnet test SmartBrightness.sln
 ```
 
-To build the Windows x64 installer, install Inno Setup 7 and run:
+To build the Windows x64 installer, install Inno Setup 6 or 7 and run:
 
 ```powershell
 .\scripts\build-windows-installer.ps1
 ```
 
-The installer is generated at `artifacts/windows/installer/SmartBrightnessAI-Setup-0.5.0.exe` by default. Pass `-Version X.Y.Z` to build another release version.
+The installer is generated at `artifacts/windows/installer/SmartBrightnessAI-Setup-0.6.0.exe` by default. Pass `-Version X.Y.Z` to build another release version.
 
 ## Known limitations
 

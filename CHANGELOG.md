@@ -4,7 +4,8 @@ v0.6.0 - 08-Dec-2026 - 11:20 PM - Five-second sensing and app icon
 
 - Added a generated multi-resolution sun-and-display icon to the executable, WPF window, and notification-area tray.
 - Changed automatic webcam and screen sampling to a five-second cadence and updated user-facing timing messages.
-- The solution built with zero warnings and errors and the self-contained installer compiled locally; the GitHub release workflow and installed five-second cadence remain to be verified.
+- The solution built with zero warnings and errors; the self-contained installer compiled locally and GitHub Actions published it with a SHA-256 release-asset digest.
+- Installed v0.6.0 on this PC; the app runs hidden in the tray with the sign-in entry enabled. Automatic brightness stays off until selected, so physical five-second brightness changes remain unverified.
 
 v0.5.0 - 08-Dec-2026 - 09:00 PM - Sign-in startup in notification area
 

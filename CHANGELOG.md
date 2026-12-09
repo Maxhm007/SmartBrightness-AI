@@ -4,7 +4,7 @@ v0.9.1 - 09-Dec-2026 - 10:13 PM - Correct screen-content brightness direction
 
 - Inverted the screen-luminance recommendation so dark content gently raises the target and light content gently lowers it.
 - Updated the screen-sensor guidance and corresponding deterministic test expectation.
-- Built the solution with zero warnings and errors and compiled the self-contained x64 installer. Installed v0.9.1 locally and confirmed the app UI shows the corrected guidance, Auto on, and five-second sampling. Tests were not run; physical panel response was not measured.
+- Built the solution with zero warnings and errors and compiled the self-contained x64 installer. Installed v0.9.1 locally and confirmed the app UI shows the corrected guidance, Auto on, and five-second sampling. GitHub Actions published the v0.9.1 Windows installer. Tests were not run; physical panel response was not measured.
 
 v0.9.0 - 09-Dec-2026 - 09:19 PM - Privacy-first sensor controls and readable transparency
 

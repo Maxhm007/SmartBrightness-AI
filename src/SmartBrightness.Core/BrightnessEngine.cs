@@ -20,11 +20,11 @@ public sealed record BrightnessDecision(double Target, bool Changed, string Reas
 
 public static class SensorRecommendations
 {
-    /// <summary>Applies a small visibility-preserving bias around neutral instead of copying dark content brightness.</summary>
+    /// <summary>Dark screen content gently raises the brightness recommendation; bright content lowers it.</summary>
     public static double FromScreenLuminance(double luminance)
     {
         if (!double.IsFinite(luminance)) throw new ArgumentOutOfRangeException(nameof(luminance));
-        return Math.Clamp(50 + (Math.Clamp(luminance, 0, 100) - 50) * 0.20, 40, 60);
+        return Math.Clamp(50 + (50 - Math.Clamp(luminance, 0, 100)) * 0.20, 40, 60);
     }
 
     public static double FromTimeOfDay(DateTime localTime) => localTime.Hour switch

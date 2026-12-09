@@ -57,11 +57,11 @@ public class BrightnessEngineTests
     }
 
     [Fact]
-    public void DarkScreenContentDoesNotCollapseBrightnessRecommendation()
+    public void DarkScreenContentRecommendsHigherBrightnessThanLightContent()
     {
-        Assert.Equal(40, SensorRecommendations.FromScreenLuminance(0));
+        Assert.Equal(60, SensorRecommendations.FromScreenLuminance(0));
         Assert.Equal(50, SensorRecommendations.FromScreenLuminance(50));
-        Assert.Equal(60, SensorRecommendations.FromScreenLuminance(100));
+        Assert.Equal(40, SensorRecommendations.FromScreenLuminance(100));
     }
 
     [Fact]

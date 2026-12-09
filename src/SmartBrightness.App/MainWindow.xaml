@@ -66,6 +66,7 @@
                             <TextBlock x:Name="CameraStatus" Text="Webcam off · Auto uses screen and time. Camera activity light stays off." Foreground="#A7B4C5" Margin="0,2,0,12" TextWrapping="Wrap"/>
                             <TextBlock Text="SCREEN" FontSize="11" Foreground="#93A4B8" FontWeight="Bold"/>
                             <TextBlock x:Name="ScreenStatus" Text="Screen is not sampled while automatic mode is off." Foreground="#A7B4C5" Margin="0,3,0,12" TextWrapping="Wrap"/>
+                            <TextBlock Text="Dark content nudges brightness up; light content nudges it down." Foreground="#93A4B8" FontSize="12" Margin="0,-8,0,10" TextWrapping="Wrap"/>
                             <TextBlock Text="TIME PROFILE" FontSize="11" Foreground="#93A4B8" FontWeight="Bold"/>
                             <TextBlock Text="Used by Auto mode as a gentle preference." Foreground="#A7B4C5" Margin="0,3,0,10" TextWrapping="Wrap"/>
                             <TextBlock Text="Webcam indicator" FontSize="13" FontWeight="SemiBold"/>

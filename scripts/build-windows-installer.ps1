@@ -1,6 +1,6 @@
 param(
     [string] $InnoCompiler,
-    [string] $Version = '0.9.0'
+    [string] $Version = '0.9.1'
 )
 
 $ErrorActionPreference = 'Stop'

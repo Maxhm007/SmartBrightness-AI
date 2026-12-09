@@ -11,6 +11,7 @@ SmartBrightness AI is a local-first Windows 10/11 x64 brightness controller buil
 - `scripts/SmartBrightness.IconGenerator` draws the sun-and-display application mark and writes a multi-resolution Windows icon; the icon is embedded in the executable and used by the WPF window and tray.
 - Webcam sensing is an independent persisted opt-in toggle, off by default. When enabled during Auto, webcam frames are sampled with OpenCvSharp every five seconds and the user is told that the camera activity light may illuminate. Camera handles and image buffers are disposed after each sample.
 - Screen content uses a 48 × 36 in-memory sample for each connected display, excluding the app window region; the sample buffer is discarded after computing a numeric value.
+- The screen-content recommendation is an inverse, deliberately small bias: dark content raises the recommendation and light content lowers it around neutral.
 - Numeric measurements and brightness history are stored under `%LOCALAPPDATA%\SmartBrightnessAI`; images, screenshots, and telemetry are not stored or uploaded.
 - Automatic mode is on by default, including after migrating pre-0.8 settings once. Afterward the user's on/off choice is persisted. Screen sampling and time signals run on a five-second cadence; webcam sampling is independent and runs only when its toggle is enabled. Sampling stops when Auto is turned off or the process exits.
 - Closing or minimizing hides the main window and leaves the app in the notification area. The tray menu can reopen it or exit.
@@ -29,8 +30,10 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 
 ## Verified state
 
+- The v0.9.1 solution built with zero warnings and errors, and the self-contained x64 installer was built and installed locally over v0.9.0. The installed app UI confirms dark screen content nudges brightness up and light content nudges it down; actual panel response remains hardware-dependent and was not measured in this check.
+- The installed v0.9.1 UI confirms automatic mode on and five-second sampling. Current local settings show webcam sensing on and eye protection on; webcam may illuminate its activity LED while sampling. The default remains webcam off for new or migrated profiles.
 - The v0.9.0 solution built with zero warnings and errors and the self-contained x64 installer compiled locally.
-- Installed v0.9.0 on this PC. The active app shows Auto on and Webcam off, and continues using screen/time inputs. The webcam setting defaults off for existing and new profiles.
+- Installed v0.9.0 on this PC before v0.9.1. At that time the active app showed Auto on and Webcam off, and continued using screen/time inputs. The webcam setting defaults off for new or migrated profiles unless changed by the user.
 - Verified the webcam toggle state is saved and the transparency slider updates only background/card brush alpha; text and controls remain fully opaque.
 - The v0.8.0 solution built with zero warnings and errors; the self-contained x64 installer compiled locally.
 - Installed v0.8.0 over v0.7 on this PC. Existing settings migrated to automatic brightness on and the preference marker is saved; the active instance reports five-second webcam and screen sampling. An installer restart briefly left a duplicate app process; the failed duplicate was closed.

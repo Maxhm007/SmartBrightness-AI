@@ -8,6 +8,7 @@ using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using SmartBrightness.Core;
 using Forms = System.Windows.Forms;
@@ -38,6 +39,7 @@ public partial class MainWindow : Window
     private bool _isLoaded;
     private bool _allowClose;
     private bool _automaticEnabledAtStartup;
+    private bool _webcamEnabled;
 
     public MainWindow(bool startInTray = false)
     {
@@ -61,6 +63,10 @@ public partial class MainWindow : Window
             OpacitySlider.Value = settings.WindowOpacity * 100;
             EyeProtectionMode.IsChecked = settings.EyeProtectionEnabled;
             UpdateEyeProtectionLabel();
+            _webcamEnabled = settings.WebcamEnabled;
+            CameraMode.IsChecked = _webcamEnabled;
+            UpdateWebcamLabel();
+            UpdateWebcamStatus();
             _preferredCameraIndex = settings.CameraIndex;
             InitializeTrayIcon();
             ConfigureStartupPreference();
@@ -234,6 +240,49 @@ public partial class MainWindow : Window
             await StopAutomaticAsync(persistPreference: true);
     }
 
+    private async void CameraMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_isLoaded) return;
+        var previous = _webcamEnabled;
+        var enabled = CameraMode.IsChecked == true;
+        try
+        {
+            if (_automaticCancellation is not null)
+                await StopAutomaticAsync(persistPreference: false);
+
+            _webcamEnabled = enabled;
+            _cameraIndex = null;
+            var settings = await _settingsStore.LoadSettingsAsync();
+            await _settingsStore.SaveSettingsAsync(settings with { WebcamEnabled = enabled, CameraIndex = _preferredCameraIndex });
+            UpdateWebcamLabel();
+            UpdateWebcamStatus();
+
+            if (AutoMode.IsChecked == true)
+                await StartAutomaticAsync();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _webcamEnabled = previous;
+            CameraMode.IsChecked = previous;
+            UpdateWebcamLabel();
+            UpdateWebcamStatus();
+            StatusText.Text = "Could not save the webcam preference.";
+        }
+    }
+
+    private void UpdateWebcamLabel() => CameraMode.Content = _webcamEnabled ? "Webcam on" : "Webcam off";
+
+    private void UpdateWebcamStatus()
+    {
+        CameraStatus.Text = !_webcamEnabled
+            ? "Webcam off · Auto uses screen and time. Camera activity light stays off."
+            : _automaticCancellation is null
+                ? "Webcam enabled · sampled only while Auto is on; its activity light may illuminate."
+                : _cameraIndex is { } index
+                    ? $"Camera {index + 1} · sampled every five seconds; activity light may illuminate."
+                    : "Webcam enabled · no camera found; Auto uses screen and time.";
+    }
+
     private async Task StartAutomaticAsync()
     {
         if (_automaticCancellation is not null) return;
@@ -241,7 +290,7 @@ public partial class MainWindow : Window
         _automaticCancellation = automaticCancellation;
         var cancellationToken = automaticCancellation.Token;
         AutoMode.IsEnabled = false;
-        StatusText.Text = "Checking display and camera support…";
+        StatusText.Text = _webcamEnabled ? "Checking display and webcam support…" : "Checking display support…";
         try
         {
             _supportedDisplayCount = (await _brightnessController.DetectAsync(cancellationToken)).Count;
@@ -253,24 +302,22 @@ public partial class MainWindow : Window
                 return;
             }
 
-            if (_cameraIndex is null)
+            if (_webcamEnabled && _cameraIndex is null)
                 _cameraIndex = await _webcamSampler.FindFirstAvailableAsync(_preferredCameraIndex, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (_cameraIndex is { } selectedCamera) _preferredCameraIndex = selectedCamera;
 
-            CameraStatus.Text = _cameraIndex is null
-                ? "No camera found; using screen and time fallback."
-                : $"Camera {_cameraIndex.Value + 1} · sampled every five seconds.";
+            UpdateWebcamStatus();
             ScreenStatus.Text = "Screen luminance sampled across connected displays every five seconds.";
             var settings = await _settingsStore.LoadSettingsAsync();
-            await _settingsStore.SaveSettingsAsync(settings with { AutomaticEnabled = true, CameraIndex = _cameraIndex ?? 0, WindowOpacity = Opacity }, cancellationToken);
+            await _settingsStore.SaveSettingsAsync(settings with { AutomaticEnabled = true, CameraIndex = _cameraIndex ?? settings.CameraIndex, WindowOpacity = OpacitySlider.Value / 100, WebcamEnabled = _webcamEnabled }, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (_trayAutoItem is not null)
             {
                 _trayAutoItem.Checked = true;
                 _trayAutoItem.Text = "Pause automatic brightness";
             }
-            AutoMode.Content = "Automatic on";
+            AutoMode.Content = "Auto on";
             StatusText.Text = "Automatic brightness is on · sampling every five seconds.";
             _automaticLoop = RunAutomaticLoopAsync(_automaticCancellation.Token);
         }
@@ -289,7 +336,7 @@ public partial class MainWindow : Window
         finally
         {
             AutoMode.IsEnabled = true;
-            if (_automaticCancellation is null) AutoMode.Content = "Automatic off";
+            if (_automaticCancellation is null) AutoMode.Content = "Auto off";
         }
     }
 
@@ -302,16 +349,20 @@ public partial class MainWindow : Window
             var cycleStarted = Stopwatch.GetTimestamp();
             try
             {
-                var cameraTask = _cameraIndex is { } index
+                var cameraTask = _webcamEnabled && _cameraIndex is { } index
                     ? _webcamSampler.SampleAsync(index, cancellationToken)
-                    : Task.FromResult(new WebcamSample(null, null, "No camera detected"));
+                    : Task.FromResult(new WebcamSample(null, null, "Webcam sensing disabled"));
                 var screenTask = _screenSampler.SampleAsync(cancellationToken, GetWindowBounds());
                 await Task.WhenAll(cameraTask, screenTask);
                 cancellationToken.ThrowIfCancellationRequested();
 
                 var camera = await cameraTask;
                 var screenLuminance = await screenTask;
-                if (camera.Luminance is null && _cameraIndex is not null)
+                if (!_webcamEnabled)
+                {
+                    CameraStatus.Text = "Webcam off · Auto uses screen and time. Camera activity light stays off.";
+                }
+                else if (camera.Luminance is null && _cameraIndex is not null)
                 {
                     _cameraIndex = null;
                     CameraStatus.Text = "Camera unavailable or permission denied; using remaining sensors.";
@@ -378,9 +429,10 @@ public partial class MainWindow : Window
             Brightness = requestedBrightness,
             Minimum = BrightnessSlider.Minimum,
             Maximum = BrightnessSlider.Maximum,
-            WindowOpacity = Opacity,
+            WindowOpacity = OpacitySlider.Value / 100,
             CameraIndex = _cameraIndex ?? settings.CameraIndex,
-            EyeProtectionEnabled = EyeProtectionMode.IsChecked == true
+            EyeProtectionEnabled = EyeProtectionMode.IsChecked == true,
+            WebcamEnabled = _webcamEnabled
         }, cancellationToken);
         await _settingsStore.AppendActivityAsync(appliedBrightness, ambientLight, screenLuminance, cancellationToken);
         if (_automaticCancellation is null) StatusText.Text = $"Brightness applied to {count} internal display(s).";
@@ -405,8 +457,8 @@ public partial class MainWindow : Window
             _trayAutoItem.Checked = false;
             _trayAutoItem.Text = "Start automatic brightness";
         }
-        AutoMode.Content = "Automatic off";
-        CameraStatus.Text = "Camera is off while automatic mode is off.";
+        AutoMode.Content = "Auto off";
+        UpdateWebcamStatus();
         ScreenStatus.Text = "Screen is not sampled while automatic mode is off.";
         if (persistPreference && _isLoaded)
         {
@@ -417,9 +469,16 @@ public partial class MainWindow : Window
 
     private void OpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        Opacity = Math.Clamp(e.NewValue / 100, 0.6, 1);
+        ApplyBackgroundOpacity(e.NewValue / 100);
         if (OpacityValue is not null) OpacityValue.Text = $"{e.NewValue:0}%";
         if (_isLoaded) _ = SaveOpacityAsync();
+    }
+
+    private void ApplyBackgroundOpacity(double opacity)
+    {
+        var alpha = (byte)Math.Round(Math.Clamp(opacity, 0.6, 1) * 255);
+        Resources["WindowBackground"] = new SolidColorBrush(System.Windows.Media.Color.FromArgb(alpha, 16, 20, 29));
+        Resources["CardBackground"] = new SolidColorBrush(System.Windows.Media.Color.FromArgb(alpha, 26, 34, 48));
     }
 
     private async Task SaveOpacityAsync()
@@ -427,7 +486,7 @@ public partial class MainWindow : Window
         try
         {
             var settings = await _settingsStore.LoadSettingsAsync();
-            await _settingsStore.SaveSettingsAsync(settings with { WindowOpacity = Opacity, CameraIndex = _cameraIndex ?? settings.CameraIndex });
+            await _settingsStore.SaveSettingsAsync(settings with { WindowOpacity = OpacitySlider.Value / 100, CameraIndex = _cameraIndex ?? settings.CameraIndex, WebcamEnabled = _webcamEnabled });
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

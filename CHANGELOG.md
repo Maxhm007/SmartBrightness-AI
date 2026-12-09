@@ -1,5 +1,13 @@
 # Changelog
 
+v0.9.0 - 09-Dec-2026 - 09:19 PM - Privacy-first sensor controls and readable transparency
+
+- Redesigned the main screen around brightness, Auto, and sensor status with Start with Windows and transparency in a compact settings row.
+- Added a persisted Webcam on/off switch that defaults off; Auto continues with screen and time signals, and the UI explains the camera activity light when webcam sensing is enabled.
+- Changed transparency to adjust only window and card backgrounds so text and controls stay crisp.
+- Built the full solution with zero warnings and errors.
+- Installed v0.9.0 on this PC and verified Auto on, Webcam off, screen/time fallback, and readable text over translucent backgrounds.
+
 v0.8.0 - 08-Dec-2026 - 11:58 PM - Automatic startup and working transparency
 
 - Enabled automatic brightness by default for fresh installs and migrated existing settings once; subsequent on/off choices are remembered.

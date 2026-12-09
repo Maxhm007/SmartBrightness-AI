@@ -7,17 +7,17 @@ SmartBrightness AI is a local-first Windows 10/11 x64 brightness controller buil
 ## Architecture
 
 - `src/SmartBrightness.Core` contains the platform-independent weighted fusion, smoothing, hysteresis, and bounded brightness policy.
-- `src/SmartBrightness.App` contains the WPF shell, local settings/history, Windows WMI internal-display adapter, sensor samplers, a layered transparent custom-framed window, and notification-area lifecycle.
+- `src/SmartBrightness.App` contains the WPF shell, local settings/history, Windows WMI internal-display adapter, sensor samplers, a layered transparent custom-framed window with readable opaque text, and notification-area lifecycle.
 - `scripts/SmartBrightness.IconGenerator` draws the sun-and-display application mark and writes a multi-resolution Windows icon; the icon is embedded in the executable and used by the WPF window and tray.
-- Webcam frames are sampled with OpenCvSharp only while automatic mode is enabled. Camera handles and image buffers are disposed after each sample.
+- Webcam sensing is an independent persisted opt-in toggle, off by default. When enabled during Auto, webcam frames are sampled with OpenCvSharp every five seconds and the user is told that the camera activity light may illuminate. Camera handles and image buffers are disposed after each sample.
 - Screen content uses a 48 × 36 in-memory sample for each connected display, excluding the app window region; the sample buffer is discarded after computing a numeric value.
 - Numeric measurements and brightness history are stored under `%LOCALAPPDATA%\SmartBrightnessAI`; images, screenshots, and telemetry are not stored or uploaded.
-- Automatic mode is on by default, including after migrating pre-0.8 settings once. Afterward the user's on/off choice is persisted. Webcam and screen sampling run on a five-second cadence and stop when automatic mode is turned off or the process exits.
+- Automatic mode is on by default, including after migrating pre-0.8 settings once. Afterward the user's on/off choice is persisted. Screen sampling and time signals run on a five-second cadence; webcam sampling is independent and runs only when its toggle is enabled. Sampling stops when Auto is turned off or the process exits.
 - Closing or minimizing hides the main window and leaves the app in the notification area. The tray menu can reopen it or exit.
 - `tests/SmartBrightness.Core.Tests` contains deterministic sensor-fusion tests.
 - `scripts/build-windows-installer.ps1` publishes the app self-contained for x64 and compiles the per-user Inno Setup installer.
 - `BackgroundUpdateService` checks public GitHub Releases at launch and every six hours while running, downloads only the installer matching a newer semantic version, verifies GitHub's SHA-256 release-asset digest, then launches a silent per-user upgrade. Inno Setup uses Windows Restart Manager to close and restart the app around file replacement.
-- Windows sign-in startup is controlled by the **Start with Windows** checkbox and uses the current user's Run registry key. It is enabled by default on first launch; its `--background` launch argument opens the process hidden in the notification area. Automatic brightness defaults on, so camera access is requested only while auto mode runs.
+- Windows sign-in startup is controlled by the **Start with Windows** checkbox and uses the current user's Run registry key. It is enabled by default on first launch; its `--background` launch argument opens the process hidden in the notification area. Automatic brightness defaults on; webcam sensing defaults off and must be explicitly enabled.
 - Eye protection is an independent, persisted toggle. When enabled, it applies a 10% relative reduction to manual or automatic target brightness while respecting the configured minimum; it defaults off.
 - `.github/workflows/release-windows.yml` builds and publishes the installer when a `vX.Y.Z` tag is pushed.
 
@@ -29,6 +29,9 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 
 ## Verified state
 
+- The v0.9.0 solution built with zero warnings and errors and the self-contained x64 installer compiled locally.
+- Installed v0.9.0 on this PC. The active app shows Auto on and Webcam off, and continues using screen/time inputs. The webcam setting defaults off for existing and new profiles.
+- Verified the webcam toggle state is saved and the transparency slider updates only background/card brush alpha; text and controls remain fully opaque.
 - The v0.8.0 solution built with zero warnings and errors; the self-contained x64 installer compiled locally.
 - Installed v0.8.0 over v0.7 on this PC. Existing settings migrated to automatic brightness on and the preference marker is saved; the active instance reports five-second webcam and screen sampling. An installer restart briefly left a duplicate app process; the failed duplicate was closed.
 - Visually confirmed the layered window shows the desktop through it at the stored 81% opacity. The custom title bar exposes minimize, maximize, and close-to-tray controls.

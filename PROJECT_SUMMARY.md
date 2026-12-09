@@ -8,6 +8,7 @@ SmartBrightness AI is a local-first Windows 10/11 x64 brightness controller buil
 
 - `src/SmartBrightness.Core` contains the platform-independent weighted fusion, smoothing, hysteresis, and bounded brightness policy.
 - `src/SmartBrightness.App` contains the WPF shell, local settings/history, Windows WMI internal-display adapter, sensor samplers, a layered transparent custom-framed window with readable opaque text, and notification-area lifecycle.
+- Shared WPF button styles keep the Apply action teal, use a darker teal for selected mode toggles, and use slate controls for off states; title-bar buttons have their own hover behavior.
 - `scripts/SmartBrightness.IconGenerator` draws the sun-and-display application mark and writes a multi-resolution Windows icon; the icon is embedded in the executable and used by the WPF window and tray.
 - Webcam sensing is an independent persisted opt-in toggle, off by default. When enabled during Auto, webcam frames are sampled with OpenCvSharp every five seconds and the user is told that the camera activity light may illuminate. Camera handles and image buffers are disposed after each sample.
 - Screen content uses a 48 × 36 in-memory sample for each connected display, excluding the app window region; the sample buffer is discarded after computing a numeric value.
@@ -30,6 +31,7 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 
 ## Verified state
 
+- The v0.9.2 solution and self-contained x64 installer built successfully and v0.9.2 is installed locally. Visually verified darker teal active toggles, slate off controls, rounded teal Apply button, and separate title-bar hover styles. The running UI shows Auto on and five-second sampling. GitHub publication is pending.
 - The v0.9.1 solution built with zero warnings and errors, and the self-contained x64 installer was built and installed locally over v0.9.0. GitHub Actions published the v0.9.1 release installer. The installed app UI confirms dark screen content nudges brightness up and light content nudges it down; actual panel response remains hardware-dependent and was not measured in this check.
 - The installed v0.9.1 UI confirms automatic mode on and five-second sampling. Current local settings show webcam sensing on and eye protection on; webcam may illuminate its activity LED while sampling. The default remains webcam off for new or migrated profiles.
 - The v0.9.0 solution built with zero warnings and errors and the self-contained x64 installer compiled locally.

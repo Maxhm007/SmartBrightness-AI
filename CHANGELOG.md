@@ -1,5 +1,11 @@
 # Changelog
 
+v0.9.2 - 09-Dec-2026 - 10:19 PM - Refine dark-theme button colors
+
+- Replaced pale active-toggle fills with a darker teal selected state, clearer slate off state, and matched hover, pressed, focus, and disabled styling.
+- Gave the Apply action a consistent rounded teal button and styled the title-bar controls separately, including a restrained red close hover.
+- Built the v0.9.2 self-contained Windows installer and installed it over v0.9.1. The running app visually shows the darker teal selected toggles, slate off state, distinct teal Apply action, and five-second Auto mode. GitHub publication is pending.
+
 v0.9.1 - 09-Dec-2026 - 10:13 PM - Correct screen-content brightness direction
 
 - Inverted the screen-luminance recommendation so dark content gently raises the target and light content gently lowers it.

@@ -10,9 +10,9 @@
             <Grid Grid.Row="0" Background="{DynamicResource CardBackground}" MouseLeftButtonDown="WindowTitleBar_MouseLeftButtonDown">
                 <TextBlock Text="SmartBrightness AI" Foreground="#D6DFEA" FontSize="12" VerticalAlignment="Center" Margin="14,0,0,0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="—" Width="44" Height="36" Background="Transparent" BorderBrush="Transparent" Foreground="#A7B4C5" Click="MinimizeWindow_Click" ToolTip="Minimize to tray"/>
-                    <Button x:Name="MaximizeButton" Content="□" Width="44" Height="36" Background="Transparent" BorderBrush="Transparent" Foreground="#A7B4C5" Click="MaximizeWindow_Click" ToolTip="Maximize"/>
-                    <Button Content="×" Width="44" Height="36" Background="Transparent" BorderBrush="Transparent" Foreground="#A7B4C5" FontSize="18" Click="CloseWindow_Click" ToolTip="Close to tray"/>
+                    <Button Content="—" Width="44" Height="36" Style="{StaticResource WindowChromeButton}" Click="MinimizeWindow_Click" ToolTip="Minimize to tray"/>
+                    <Button x:Name="MaximizeButton" Content="□" Width="44" Height="36" Style="{StaticResource WindowChromeButton}" Click="MaximizeWindow_Click" ToolTip="Maximize"/>
+                    <Button Content="×" Width="44" Height="36" Style="{StaticResource CloseChromeButton}" FontSize="18" Click="CloseWindow_Click" ToolTip="Close to tray"/>
                 </StackPanel>
             </Grid>
             <Grid Grid.Row="1" Margin="24">

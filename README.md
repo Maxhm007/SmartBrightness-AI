@@ -4,9 +4,9 @@ A local-first Windows brightness utility. This version includes manual brightnes
 
 ## Install
 
-Download and run [SmartBrightnessAI-Setup-0.9.1.exe](https://github.com/Maxhm007/SmartBrightness-AI/releases/download/v0.9.1/SmartBrightnessAI-Setup-0.9.1.exe). It installs per-user under `%LOCALAPPDATA%\Programs\SmartBrightnessAI`, creates a Start menu shortcut, and offers an optional desktop shortcut. It is self-contained, so a separate .NET runtime install is not needed. Uninstall preserves settings and numeric history in `%LOCALAPPDATA%\SmartBrightnessAI`.
+Download and run [SmartBrightnessAI-Setup-0.9.2.exe](https://github.com/Maxhm007/SmartBrightness-AI/releases/download/v0.9.2/SmartBrightnessAI-Setup-0.9.2.exe). It installs per-user under `%LOCALAPPDATA%\Programs\SmartBrightnessAI`, creates a Start menu shortcut, and offers an optional desktop shortcut. It is self-contained, so a separate .NET runtime install is not needed. Uninstall preserves settings and numeric history in `%LOCALAPPDATA%\SmartBrightnessAI`.
 
-Versions installed from 0.4.0 onward check the latest public GitHub release at startup and every six hours while the app is running, including when it is in the notification area. A newer installer downloads in the background, its SHA-256 digest is checked against GitHub's release asset metadata, and it installs silently per-user. The app may close briefly and restart to finish the update. **Start with Windows** launches in the notification area by default; Auto brightness resumes on sign-in. Webcam sensing is off by default to avoid unsolicited camera activity. Versions older than 0.4.0 need a one-time manual upgrade to 0.9.1.
+Versions installed from 0.4.0 onward check the latest public GitHub release at startup and every six hours while the app is running, including when it is in the notification area. A newer installer downloads in the background, its SHA-256 digest is checked against GitHub's release asset metadata, and it installs silently per-user. The app may close briefly and restart to finish the update. **Start with Windows** launches in the notification area by default; Auto brightness resumes on sign-in. Webcam sensing is off by default to avoid unsolicited camera activity. Versions older than 0.4.0 need a one-time manual upgrade to 0.9.2.
 
 Pushing a `vX.Y.Z` tag builds a Windows x64 installer and publishes it as a GitHub release automatically. Only published stable releases are used for updates.
 
@@ -39,7 +39,7 @@ To build the Windows x64 installer, install Inno Setup 6 or 7 and run:
 .\scripts\build-windows-installer.ps1
 ```
 
-The installer is generated at `artifacts/windows/installer/SmartBrightnessAI-Setup-0.9.1.exe` by default. Pass `-Version X.Y.Z` to build another release version.
+The installer is generated at `artifacts/windows/installer/SmartBrightnessAI-Setup-0.9.2.exe` by default. Pass `-Version X.Y.Z` to build another release version.
 
 ## Known limitations
 

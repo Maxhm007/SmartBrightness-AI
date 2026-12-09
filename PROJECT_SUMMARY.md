@@ -31,7 +31,7 @@ Requires Windows and the .NET 8 SDK to build. Run `dotnet build SmartBrightness.
 
 ## Verified state
 
-- The v0.9.2 solution and self-contained x64 installer built successfully and v0.9.2 is installed locally. Visually verified darker teal active toggles, slate off controls, rounded teal Apply button, and separate title-bar hover styles. The running UI shows Auto on and five-second sampling. GitHub publication is pending.
+- The v0.9.2 solution and self-contained x64 installer built successfully and v0.9.2 is installed locally. Visually verified darker teal active toggles, slate off controls, rounded teal Apply button, and separate title-bar hover styles. The running UI shows Auto on and five-second sampling. GitHub Actions successfully published the v0.9.2 installer.
 - The v0.9.1 solution built with zero warnings and errors, and the self-contained x64 installer was built and installed locally over v0.9.0. GitHub Actions published the v0.9.1 release installer. The installed app UI confirms dark screen content nudges brightness up and light content nudges it down; actual panel response remains hardware-dependent and was not measured in this check.
 - The installed v0.9.1 UI confirms automatic mode on and five-second sampling. Current local settings show webcam sensing on and eye protection on; webcam may illuminate its activity LED while sampling. The default remains webcam off for new or migrated profiles.
 - The v0.9.0 solution built with zero warnings and errors and the self-contained x64 installer compiled locally.
